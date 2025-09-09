@@ -1,6 +1,6 @@
 (require hyrule * :readers *)
 (require hyrule.argmove [-> ->>])
-(import hyrule.collections [walk])
+(import hyrule.macrotools [map-model])
 
 (import hy.models [Expression List String])
 (import toolz.itertoolz *)
@@ -38,7 +38,7 @@
   [forms ret]
   "TODO: doc"
   ;; TODO: split static/object method and keep info
-  (walk #%(when (isinstance %1 Expression)
+  (map-model #%(when (isinstance %1 Expression)
             (let [summary (get-defn-summary %1)
                   methods (get ret "methods")]
               (.append methods summary)
@@ -90,7 +90,7 @@
       (let [option (first options)]
         (if (isinstance option List)
           (.update ret {"includes" (->> option
-                                        (walk #%(-> %1 fix-hy-symbol)
+                                        (map-model #%(-> %1 fix-hy-symbol)
                                           #%(return %1))
                                         hy.eval
                                         (filter #%(not (= ":as" %1)))

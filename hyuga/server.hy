@@ -7,6 +7,10 @@
                           TEXT_DOCUMENT_DID_CHANGE
                           TEXT_DOCUMENT_DID_CLOSE
                           TEXT_DOCUMENT_DID_OPEN
+                          TEXT_DOCUMENT_FORMATTING
+                          Range
+                          Position
+                          TextEdit
                           CompletionOptions])
 (import pygls.server [LanguageServer])
 
@@ -17,6 +21,8 @@
 (import hyuga.lspspec *)
 (import hyuga.log [logger])
 (import hyuga.version [get-version])
+
+(import beautifhy [beautify])
 
 (setv $SERVER (LanguageServer :name __package__ :version (get-version)))
 
@@ -110,6 +116,17 @@
     (except [e Exception]
       (log-error "did-open" e)
       (raise e))))
+
+(defn [($SERVER.feature TEXT_DOCUMENT_FORMATTING)] format-document
+  [params]
+  (try 
+    (setx document (.get-text-document $SERVER.workspace params.text_document.uri))
+    (setx formatted-document (.rstrip ) (beautify.grind (. document source)))
+    (except [e Exception]
+      (log-error "format-document" e)
+      (raise e)))
+  (setx doc-range (Range :start (Position :line 0 :character 0) :end (Position :line (len (. document lines)) :character 0)))
+  [(TextEdit doc-range formatted-document)])
 
 (defn start
   []
